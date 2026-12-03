@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { MAX_LINE_QUANTITY, formatPrice } from '../../utils/shopLogic';
 import { useDialogBehavior } from '../common/useDialogBehavior';
 import { mediaUrl } from '../../api/config';
+import { UnavailableItemsNotice } from './UnavailableItemsNotice';
 
 interface CartDrawerProps {
   onNavigateToCheckout: () => void;
@@ -253,6 +254,8 @@ const CartDrawerPanel: React.FC<CartDrawerProps> = ({ onNavigateToCheckout, onNa
           {/* Drawer Footer with Coupon & Checkout */}
           {items.length > 0 && (
             <div className="p-4 sm:p-5 border-t border-[#E8D6D1] bg-[#FAF7F5] space-y-3.5">
+
+              <UnavailableItemsNotice />
 
               {quoteUnavailable && (
                 <div

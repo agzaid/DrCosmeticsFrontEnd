@@ -171,6 +171,7 @@ function AppContent() {
       <Navbar
         currentView={currentView}
         onNavigate={handleNavigate}
+        categories={categories}
         selectedCategory={selectedCategory}
         onSelectCategory={(category) => {
           setSelectedCategory(category);
@@ -211,6 +212,7 @@ function AppContent() {
               <ShopPage
                 key={shopKey}
                 brands={brands}
+                categories={categories}
                 initialCategory={selectedCategory}
                 initialSearch={shopFilter.search || ''}
                 initialSort={shopFilter.sort || 'featured'}

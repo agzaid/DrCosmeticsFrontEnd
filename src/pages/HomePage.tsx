@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Sparkles, ArrowRight, ArrowLeft, Tag } from 'lucide-react';
 import type { Product, PromotionalBanner, ProductCategory, CategoryItem } from '../types';
 import { catalogApi } from '../api/api';
 import { mediaUrl } from '../api/config';
 import { useLanguage } from '../context/LanguageContext';
 import { ProductCard } from '../components/products/ProductCard';
 import { ErrorState } from '../components/common/ErrorState';
+import { PromoPopup } from '../components/common/PromoPopup';
 
 interface HomePageProps {
   banners: PromotionalBanner[];
@@ -60,74 +60,16 @@ export const HomePage: React.FC<HomePageProps> = ({
     return () => controller.abort();
   }, [reloadNonce]);
 
-  // The hero comes only from the banners the API returned; with none active there is simply no hero.
+  // The promotion comes only from the banners the API returned; with none active there is no popup.
   const heroBanner = banners[0];
 
   return (
     <div className="space-y-12 sm:space-y-16 pb-12">
       
-      {/* 1. Hero Promotional Banner */}
+      <h1 className="sr-only">{t('brand.name')}</h1>
+      {/* 1. First-visit promotion (once per session; closable) */}
       {heroBanner && (
-      <section data-testid="hero-banner" className="relative rounded-3xl overflow-hidden bg-[#2D1E2F] text-white shadow-xl mx-4 sm:mx-6 lg:mx-8 mt-4">
-        <div className="relative min-h-[420px] sm:min-h-[500px] flex items-center">
-          
-          {/* Background Image with Gradient Overlay */}
-          <div className="absolute inset-0 z-0">
-            <img
-              src={mediaUrl(heroBanner.imageUrl)}
-              alt=""
-              className="w-full h-full object-cover object-center opacity-40 mix-blend-luminosity scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-[#2D1E2F] via-[#2D1E2F]/80 to-transparent" />
-          </div>
-
-          {/* Banner Content */}
-          <div className="relative z-10 max-w-2xl px-6 sm:px-12 py-10 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8998D]/20 border border-[#E8998D]/40 text-[#F3D8D3] text-xs font-bold tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-[#E8998D]" />
-              <span>{l(heroBanner.badge)}</span>
-            </div>
-
-            <h1 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-[#FAF7F5]">
-              {l(heroBanner.title)}
-            </h1>
-
-            <p className="text-sm sm:text-base text-[#E5D7D3] leading-relaxed max-w-lg">
-              {l(heroBanner.subtitle)}
-            </p>
-
-            {heroBanner.discountCode && (
-              <div className="inline-flex items-center gap-2 bg-[#3B2332]/90 border border-[#E8998D]/30 px-3.5 py-1.5 rounded-xl text-xs text-[#FAF7F5]">
-                <Tag className="w-4 h-4 text-[#E8998D]" />
-                <span>
-                  {t('home.useCodePrefix')} <strong className="text-[#E8998D]">{heroBanner.discountCode}</strong> {t('home.useCodeSuffix')}
-                </span>
-              </div>
-            )}
-
-            <div className="pt-2 flex flex-wrap gap-3">
-              <button
-                onClick={() => onNavigateToShop({ category: heroBanner.ctaCategory ?? undefined })}
-                className="px-6 py-3.5 bg-gradient-to-r from-[#E8998D] to-[#D48374] hover:from-[#df8b7e] hover:to-[#c87667] text-[#2D1E2F] font-bold rounded-full text-sm shadow-lg transition flex items-center gap-2 group"
-              >
-                <span>{l(heroBanner.ctaText)}</span>
-                {language === 'ar' ? (
-                  <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition" />
-                ) : (
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
-                )}
-              </button>
-
-              <button
-                onClick={() => onNavigateToShop()}
-                className="px-6 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-xs text-white border border-white/20 font-bold rounded-full text-sm transition"
-              >
-                {t('cat.all')}
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+        <PromoPopup banner={heroBanner} onShop={(category) => onNavigateToShop({ category })} />
       )}
 
       {/* 2. Category Shortcuts */}

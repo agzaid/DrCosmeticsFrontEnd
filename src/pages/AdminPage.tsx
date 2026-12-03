@@ -25,6 +25,7 @@ import {
   Printer,
 } from 'lucide-react';
 import { issueAndPrintInvoice } from '../utils/printInvoice';
+import { shrinkImage } from '../utils/shrinkImage';
 import { useAuth } from '../context/AuthContext';
 import { useDeliverySettings } from '../context/DeliverySettingsContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -77,6 +78,8 @@ const ORDER_STATUS_FLOW: Record<OrderStatus, OrderStatus[]> = {
 };
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** Largest original the browser will try to rescale; anything above it is refused outright. */
+const MAX_IMAGE_SOURCE_BYTES = 60 * 1024 * 1024;
 const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024;
 
 /** Display labels for every enumerated value the admin UI prints (the API returns English keys). */
@@ -633,7 +636,7 @@ export const AdminPage: React.FC = () => {
 
   const loadCatalog = useCallback(async (): Promise<void> => {
     try {
-      const [brandList, categoryList] = await Promise.all([catalogApi.brands(), catalogApi.categories()]);
+      const [brandList, categoryList] = await Promise.all([catalogApi.brands(), adminApi.categories()]);
       setBrands(brandList);
       setCategories(categoryList);
     } catch (error) {
@@ -1349,23 +1352,23 @@ export const AdminPage: React.FC = () => {
     setBanners((previous) => previous.map((banner) => (banner.id === id ? updater(banner) : banner)));
   };
 
-  /** Validates (type by magic bytes, size) before upload so the admin gets a precise message. */
-  const handleUploadImage = async (file: File, target: string): Promise<void> => {
+  /** Validates (type by magic bytes) and shrinks to the 5 MB limit before upload. */
+  const handleUploadImage = async (original: File, target: string): Promise<void> => {
     const reject = (message: string): void => {
       setUploadError({ target, message });
     };
 
     setUploadError(null);
-    if (file.size > MAX_IMAGE_BYTES) {
+    if (original.size > MAX_IMAGE_SOURCE_BYTES) {
       reject(
         tr(
-          'This image is larger than 5 MB. Choose a smaller JPEG, PNG or WebP file.',
-          'حجم هذه الصورة أكبر من 5 ميجابايت. اختر ملف JPEG أو PNG أو WebP أصغر.',
+          'This image is larger than 60 MB. Choose a smaller JPEG, PNG or WebP file.',
+          'حجم هذه الصورة أكبر من 60 ميجابايت. اختر ملف JPEG أو PNG أو WebP أصغر.',
         ),
       );
       return;
     }
-    if (!(await looksLikeSupportedImage(file))) {
+    if (!(await looksLikeSupportedImage(original))) {
       reject(
         tr(
           'This file is not a real JPEG, PNG or WebP image (renaming a file does not change its type).',
@@ -1376,6 +1379,19 @@ export const AdminPage: React.FC = () => {
     }
 
     setUploadingImage(true);
+    let file: File;
+    try {
+      file = await shrinkImage(original, MAX_IMAGE_BYTES);
+    } catch {
+      setUploadingImage(false);
+      reject(
+        tr(
+          'This image could not be resized below 5 MB. Try a different file.',
+          'تعذّر تصغير هذه الصورة إلى أقل من 5 ميجابايت. جرّب ملفًا آخر.',
+        ),
+      );
+      return;
+    }
     try {
       const url = await adminApi.uploadImage(file);
       if (target === 'product') {
@@ -1414,22 +1430,37 @@ export const AdminPage: React.FC = () => {
    * file actually is remains the server's judgement, and its refusal is what gets shown.
    */
   const handleLibraryUpload = async (chosen: File[], kind: 'image' | 'document'): Promise<void> => {
-    const limit = kind === 'image' ? MAX_IMAGE_BYTES : MAX_DOCUMENT_BYTES;
+    const limit = kind === 'image' ? MAX_IMAGE_SOURCE_BYTES : MAX_DOCUMENT_BYTES;
     const megabytes = Math.round(limit / (1024 * 1024));
     setLibraryUploadError(null);
     setLibraryUploading(true);
 
     let stored = 0;
     try {
-      for (const file of chosen) {
-        if (file.size > limit) {
+      for (const original of chosen) {
+        if (original.size > limit) {
           setLibraryUploadError(
             tr(
-              `${file.name} is larger than ${megabytes} MB.`,
-              `حجم ${file.name} أكبر من ${megabytes} ميجابايت.`,
+              `${original.name} is larger than ${megabytes} MB.`,
+              `حجم ${original.name} أكبر من ${megabytes} ميجابايت.`,
             ),
           );
           break;
+        }
+
+        let file = original;
+        if (kind === 'image') {
+          try {
+            file = await shrinkImage(original, MAX_IMAGE_BYTES);
+          } catch {
+            setLibraryUploadError(
+              tr(
+                `${original.name} could not be resized below 5 MB.`,
+                `تعذّر تصغير ${original.name} إلى أقل من 5 ميجابايت.`,
+              ),
+            );
+            break;
+          }
         }
 
         try {
@@ -1782,7 +1813,7 @@ export const AdminPage: React.FC = () => {
       {/* Navigation Tabs */}
       <nav
         aria-label={tr('Admin sections', 'أقسام لوحة الإدارة')}
-        className="flex border-b border-[#E8D6D1] space-x-2 sm:space-x-6 rtl:space-x-reverse overflow-x-auto text-xs sm:text-sm font-bold scrollbar-none"
+        className="flex border-b border-[#E8D6D1] gap-2 sm:gap-6 overflow-x-auto text-xs sm:text-sm font-bold scrollbar-none"
       >
         {tabs.map((tab) => (
           <button

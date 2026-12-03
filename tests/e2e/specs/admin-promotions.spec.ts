@@ -336,7 +336,7 @@ describe('admin promotions: homepage banners', () => {
         await shopper.goto('/');
         const expectedTitle = lang === 'ar' ? titleAr : titleEn;
         await shopper.page.waitForFunction(
-          (text: string) => document.querySelector('[data-testid="hero-banner"]')?.textContent?.includes(text) ?? false,
+          (text: string) => document.querySelector('[data-testid="promo-popup"]')?.textContent?.includes(text) ?? false,
           { timeout: 20_000 },
           expectedTitle,
         );
@@ -359,7 +359,7 @@ describe('admin promotions: homepage banners', () => {
         assert.equal(afterPublic.some((banner) => banner.id === target.id), false);
         await shopper.page.reload({ waitUntil: 'domcontentloaded' });
         await shopper.page.waitForSelector('[data-testid^="product-card-"]', { timeout: 20_000 });
-        const heroText = await shopper.page.$eval('[data-testid="hero-banner"]', (element) => element.textContent ?? '').catch(() => '');
+        const heroText = await shopper.page.$eval('[data-testid="promo-popup"]', (element) => element.textContent ?? '').catch(() => '');
         assert.ok(!heroText.includes(expectedTitle), 'a deactivated banner is not shown as the hero');
         await e2e.screenshot(`admin-promotions-${lang}-banner-inactive`);
 

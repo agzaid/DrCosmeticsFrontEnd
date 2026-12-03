@@ -8,7 +8,7 @@ import {
   ChevronDown,
   Check
 } from 'lucide-react';
-import type { Product, ProductCategory, BrandItem, SkinType, MakeupFinish, Coverage } from '../types';
+import type { Product, ProductCategory, BrandItem, CategoryItem, SkinType, MakeupFinish, Coverage } from '../types';
 import { catalogApi } from '../api/api';
 import type { PagedProducts } from '../api/types';
 import { useLanguage } from '../context/LanguageContext';
@@ -18,6 +18,8 @@ import { ErrorState } from '../components/common/ErrorState';
 
 interface ShopPageProps {
   brands: BrandItem[];
+  /** The categories the API lists (active ones only): the filter chips show no other. */
+  categories: CategoryItem[];
   initialCategory?: ProductCategory | 'all';
   initialSearch?: string;
   initialSort?: string;
@@ -27,6 +29,7 @@ interface ShopPageProps {
 
 export const ShopPage: React.FC<ShopPageProps> = ({
   brands,
+  categories,
   initialCategory = 'all',
   initialSearch = '',
   initialSort = 'featured',
@@ -50,8 +53,8 @@ export const ShopPage: React.FC<ShopPageProps> = ({
   const [sortBy, setSortBy] = useState<string>(initialSort);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
-  // Category definitions
-  const categoriesList: { id: ProductCategory | 'all'; label: string }[] = [
+  // Category definitions: only those the API still lists
+  const allCategories: { id: ProductCategory | 'all'; label: string }[] = [
     { id: 'all', label: t('cat.all') },
     { id: 'makeup', label: t('cat.makeup') },
     { id: 'skincare', label: t('cat.skincare') },
@@ -59,6 +62,9 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     { id: 'fragrance', label: t('cat.fragrance') },
     { id: 'tools', label: t('cat.tools') },
   ];
+  const categoriesList = allCategories.filter(
+    (entry) => entry.id === 'all' || categories.some((item) => item.slug === entry.id),
+  );
 
   // Reset all filters
   const resetFilters = () => {

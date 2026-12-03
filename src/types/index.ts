@@ -68,6 +68,8 @@ export interface CategoryItem {
   description: LocalizedString;
   iconName: string;
   imageUrl: string;
+  /** Whether the storefront lists it; the public API only returns active ones. */
+  active: boolean;
 }
 
 export interface BrandItem {

@@ -12,18 +12,21 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { BrandLogo } from '../brand/BrandLogo';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useAuth } from '../../context/AuthContext';
 import { useDeliverySettings } from '../../context/DeliverySettingsContext';
 import { formatPrice } from '../../utils/shopLogic';
-import type { NavigationExtra, Product, ProductCategory } from '../../types';
+import type { CategoryItem, NavigationExtra, Product, ProductCategory } from '../../types';
 import { SearchResultsPanel } from './SearchResultsPanel';
 import { useProductSearch } from './useProductSearch';
 
 interface NavbarProps {
   currentView: string;
   onNavigate: (view: string, extra?: NavigationExtra) => void;
+  /** The categories the API lists (active ones only): the nav shows no other. */
+  categories: CategoryItem[];
   selectedCategory?: string;
   onSelectCategory?: (category: ProductCategory | 'all') => void;
 }
@@ -31,6 +34,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   currentView,
   onNavigate,
+  categories,
   selectedCategory,
   onSelectCategory,
 }) => {
@@ -80,8 +84,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     onNavigate('shop', { category: 'all', search: searchTerm });
   };
 
-  // The nav offers the fixed storefront categories by slug: `?category=` and onSelectCategory both take the slug.
-  const categoriesList: { slug: ProductCategory | 'all'; labelKey: string }[] = [
+  // The nav offers the storefront categories by slug (`?category=` and onSelectCategory both take the slug),
+  // but only those the API still lists: a deactivated category disappears from the menu.
+  const allCategories: { slug: ProductCategory | 'all'; labelKey: string }[] = [
     { slug: 'all', labelKey: 'cat.all' },
     { slug: 'makeup', labelKey: 'cat.makeup' },
     { slug: 'skincare', labelKey: 'cat.skincare' },
@@ -89,6 +94,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     { slug: 'fragrance', labelKey: 'cat.fragrance' },
     { slug: 'tools', labelKey: 'cat.tools' },
   ];
+  const categoriesList = allCategories.filter(
+    (entry) => entry.slug === 'all' || categories.some((category) => category.slug === entry.slug),
+  );
 
   const freeDeliveryAlways =
     deliverySettings.deliveryFee === 0 || deliverySettings.freeShippingThreshold === 0;
@@ -146,12 +154,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* 2. Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-18 gap-3 sm:gap-6">
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 py-2 sm:gap-x-3 md:flex-nowrap md:gap-x-6 md:py-0 md:h-18">
           
           {/* Mobile menu button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-[#3B2332] hover:bg-[#F3E7E4] rounded-lg transition"
+            className="md:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center text-[#3B2332] hover:bg-[#F3E7E4] rounded-full transition"
             aria-label={t('nav.toggleMenu')}
             aria-expanded={isMobileMenuOpen}
           >
@@ -161,25 +169,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Brand Logo */}
           <button
             onClick={() => onNavigate('home')}
-            className="flex items-center gap-2.5 text-left group"
+            className="brand-link min-w-0 flex-1 md:flex-none text-start rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#8B263E]"
+            aria-label={`${t('brand.name')} — ${t('nav.home')}`}
+            data-testid="nav-brand"
           >
-            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#3B2332] to-[#603951] flex items-center justify-center text-[#FAF7F5] shadow-xs group-hover:scale-105 transition duration-300">
-              <span className="font-serif text-2xl font-bold tracking-tighter text-[#F3D8D3]">D</span>
-            </div>
-            <div>
-              <span className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#3B2332] group-hover:text-[#603951] transition">
-                {t('brand.name')}
-              </span>
-              <span className="hidden sm:block text-[10px] tracking-widest uppercase font-semibold text-[#8B6E7E]">
-                {t('brand.subtitle')}
-              </span>
-            </div>
+            <BrandLogo animated />
           </button>
 
           {/* Search Bar with Live Preview */}
           <div
             ref={searchRef}
-            className="hidden md:flex flex-1 max-w-md"
+            className="order-last basis-full flex md:order-none md:basis-auto md:flex-1 md:max-w-xl md:mx-auto"
             onKeyDown={(e) => {
               if (e.key === 'Escape' && isSearchOpen) {
                 setIsSearchOpen(false);
@@ -235,12 +235,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Right Action Icons: Wishlist, Account, Cart */}
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2 lg:gap-3">
             
             {/* Wishlist Button */}
             <button
               onClick={() => onNavigate('wishlist')}
-              className={`p-2 sm:p-2.5 rounded-full hover:bg-[#F3E7E4] transition relative ${
+              className={`inline-flex h-10 w-10 items-center justify-center sm:h-11 sm:w-11 rounded-full hover:bg-[#F3E7E4] transition relative ${
                 currentView === 'wishlist' ? 'bg-[#F3E7E4] text-[#8B263E]' : 'text-[#3B2332]'
               }`}
               aria-label={t('nav.wishlist')}
@@ -258,7 +258,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div ref={userMenuRef} className="relative">
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className={`flex items-center gap-1.5 p-2 sm:p-2.5 rounded-full hover:bg-[#F3E7E4] transition text-[#3B2332] ${
+                className={`flex h-10 min-w-10 items-center justify-center gap-1.5 px-2 sm:h-11 sm:min-w-11 rounded-full hover:bg-[#F3E7E4] transition text-[#3B2332] ${
                   currentView === 'account' ? 'bg-[#F3E7E4]' : ''
                 }`}
                 aria-label={t('nav.accountMenu')}
@@ -341,7 +341,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Shopping Bag Drawer Trigger */}
             <button
               onClick={() => setIsDrawerOpen(true)}
-              className="flex items-center gap-2 py-2 px-3 sm:px-4 bg-[#3B2332] hover:bg-[#523347] text-white rounded-full transition shadow-xs group"
+              className="flex h-10 min-w-10 items-center justify-center gap-2 px-2.5 sm:h-11 sm:px-4 bg-[#3B2332] hover:bg-[#523347] text-white rounded-full transition shadow-xs group"
               aria-label={t('nav.cart')}
               data-testid="nav-cart"
             >
@@ -361,7 +361,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* 3. Category Navigation Row (Desktop) */}
-        <nav className="hidden md:flex items-center justify-center space-x-8 rtl:space-x-reverse py-2 border-t border-[#F0E3DF]">
+        <nav className="hidden md:flex items-center justify-center gap-8 py-2 border-t border-[#F0E3DF]">
           {categoriesList.map((cat) => {
             const isActive = selectedCategory === cat.slug;
             return (
@@ -391,24 +391,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* 4. Mobile Menu Drawer */}
       {isMobileMenuOpen && (
         <div className="md:hidden bg-[#FAF7F5] border-b border-[#E8D6D1] px-4 py-4 space-y-4 animate-in fade-in slide-in-from-top-2">
-          {/* Mobile Search */}
-          <div className="relative w-full">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && searchTerm) {
-                  showAllResults();
-                }
-              }}
-              aria-label={t('nav.search')}
-              placeholder={t('nav.searchPlaceholder')}
-              className="w-full bg-white border border-[#E4D1CC] rounded-full py-2.5 px-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#D48374]"
-            />
-            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-3 rtl:left-auto rtl:right-3.5" />
-          </div>
-
           {/* Categories */}
           <div className="grid grid-cols-2 gap-2 pt-2">
             {categoriesList.map((cat) => (

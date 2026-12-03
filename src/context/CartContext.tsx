@@ -14,6 +14,7 @@ interface CartContextType {
   totals: CartTotals;
   quote: QuoteResponse | null;
   isQuoting: boolean;
+  unavailableItems: CartItem[];
   quoteUnavailable: boolean;
   appliedCouponCode: string | null;
   isDrawerOpen: boolean;
@@ -24,6 +25,7 @@ interface CartContextType {
   clearCart: () => void;
   applyCoupon: (code: string) => Promise<{ success: boolean; message: string }>;
   removeCoupon: () => void;
+  removeUnavailableItems: () => void;
   refreshQuote: () => void;
 }
 
@@ -56,6 +58,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
   const [isQuoting, setIsQuoting] = useState(false);
+  const [unavailableIds, setUnavailableIds] = useState<string[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
 
@@ -118,11 +121,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         );
         if (!controller.signal.aborted) {
           setQuote(response);
+          setUnavailableIds([]);
           reconcileWithQuote(response);
         }
       } catch (error) {
         if (!controller.signal.aborted) {
           setQuote(null);
+          const ids = error instanceof ApiError ? error.context?.unavailableVariantIds : undefined;
+          setUnavailableIds(Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []);
           console.warn('Quote refresh failed:', error instanceof ApiError ? error.detail : error);
         }
       } finally {
@@ -255,6 +261,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setQuote(null);
   };
 
+  const unavailableItems = useMemo(
+    () => items.filter((item) => unavailableIds.includes(item.variantId)),
+    [items, unavailableIds],
+  );
+
+  const removeUnavailableItems = (): void => {
+    setItems((previous) => previous.filter((item) => !unavailableIds.includes(item.variantId)));
+    setUnavailableIds([]);
+  };
+
   const applyCoupon = async (code: string): Promise<{ success: boolean; message: string }> => {
     const trimmed = code.trim().toUpperCase();
     if (!trimmed) {
@@ -310,7 +326,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         totals,
         quote,
         isQuoting,
-        quoteUnavailable: items.length > 0 && !quote && !isQuoting,
+        unavailableItems,
+        quoteUnavailable: items.length > 0 && !quote && !isQuoting && unavailableItems.length === 0,
         appliedCouponCode,
         isDrawerOpen,
         setIsDrawerOpen,
@@ -320,6 +337,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearCart,
         applyCoupon,
         removeCoupon,
+        removeUnavailableItems,
         refreshQuote: () => setRefreshNonce((current) => current + 1),
       }}
     >

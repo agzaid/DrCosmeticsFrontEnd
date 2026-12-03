@@ -25,6 +25,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ADDRESS_ERROR_MESSAGES, formatPrice, validateShippingAddress } from '../utils/shopLogic';
 import { EGYPT_GOVERNORATES, formatShippingDays } from '../utils/egyptGovernorates';
+import { UnavailableItemsNotice } from '../components/cart/UnavailableItemsNotice';
 
 interface CheckoutPageProps {
   onOrderSuccess: (order: Order) => void;
@@ -721,6 +722,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 ))}
               </div>
             )}
+
+            <UnavailableItemsNotice />
 
             {quoteUnavailable && (
               <div

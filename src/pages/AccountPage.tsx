@@ -871,7 +871,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({
       </div>
 
       {/* Tabs */}
-      <div role="tablist" className="flex border-b border-[#E8D6D1] space-x-6 rtl:space-x-reverse text-sm font-bold">
+      <div role="tablist" className="flex border-b border-[#E8D6D1] gap-6 text-sm font-bold">
         <button
           role="tab"
           aria-selected={activeTab === 'orders'}

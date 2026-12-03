@@ -91,9 +91,9 @@ describe('storefront catalog (A-01..A-07, C-1..C-5)', () => {
 
           const banners = (await anon.get<{ banners: PromotionalBanner[] }>('/api/v1/banners')).data.banners;
           if (banners.length > 0) {
-            assert.equal(await text(e2e.page, '[data-testid="hero-banner"] h1'), banners[0].title[lang]);
+            assert.equal(await text(e2e.page, '[data-testid="promo-popup"] h2'), banners[0].title[lang]);
           } else {
-            assert.equal(await e2e.page.$('[data-testid="hero-banner"]'), null, 'hero rendered without any banner');
+            assert.equal(await e2e.page.$('[data-testid="promo-popup"]'), null, 'hero rendered without any banner');
           }
 
           const categories = (await anon.get<{ categories: unknown[] }>('/api/v1/categories')).data.categories;

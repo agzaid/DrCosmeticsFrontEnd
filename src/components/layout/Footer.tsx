@@ -2,6 +2,7 @@ import React from 'react';
 import { Sparkles, Shield, Truck, RotateCcw, Heart } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { BrandLogo } from '../brand/BrandLogo';
 
 export const Footer: React.FC<{ onNavigate: (view: string) => void }> = ({ onNavigate }) => {
   const { t } = useLanguage();
@@ -50,14 +51,7 @@ export const Footer: React.FC<{ onNavigate: (view: string) => void }> = ({ onNav
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 py-10">
           {/* Brand Story */}
           <div className="md:col-span-7 space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-[#E8998D] text-[#2D1E2F] flex items-center justify-center font-serif font-bold text-lg">
-                L
-              </div>
-              <span className="font-serif text-2xl font-bold tracking-tight text-white">
-                {t('brand.name')}
-              </span>
-            </div>
+            <BrandLogo variant="compact" theme="dark" />
             <p className="text-xs leading-relaxed text-[#C7B5BD] max-w-sm">
               {t('footer.story')}
             </p>

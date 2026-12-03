@@ -46,3 +46,107 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #D4B2A8;
 }
+
+/* ───────── Brand logo (BrandLogo.tsx) ─────────
+   One-line, never-wrapping lockup. Variant visibility is pure CSS so there is no layout shift:
+   icon < 360px, compact 360–1023px, full ≥ 1024px (variant="auto"). */
+.brand-logo {
+  --brand-ink: #3B2332;
+  --brand-ink-hover: #603951;
+  --brand-disc: #3B2332;
+  --brand-letter: #F3D8D3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  direction: ltr; /* lockup order is fixed: mark, then name, in both languages */
+  white-space: nowrap;
+  color: var(--brand-ink);
+}
+.brand-logo[data-theme="dark"] {
+  --brand-ink: #FAF7F5;
+  --brand-ink-hover: #F3D8D3;
+  --brand-disc: #F3D8D3;
+  --brand-letter: #3B2332;
+}
+.brand-logo__mark { width: 2rem; height: 2rem; flex: none; display: block; }
+.brand-logo__text { display: flex; flex-direction: column; justify-content: center; min-width: 0; line-height: 1; }
+.brand-logo__name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(1.125rem, 5.2vw, 1.4rem);
+  letter-spacing: 0.005em;
+  line-height: 1.05;
+  color: var(--brand-ink);
+  transition: color 250ms ease;
+}
+.brand-logo__sub {
+  display: none;
+  margin-top: 0.3rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #6F5363;
+}
+.brand-logo[data-theme="dark"] .brand-logo__sub { color: #D9B9B3; }
+
+/* variants */
+.brand-logo[data-variant="icon"] .brand-logo__text { display: none; }
+.brand-logo[data-variant="compact"] .brand-logo__sub { display: none; }
+.brand-logo[data-variant="full"] .brand-logo__sub { display: block; }
+.brand-logo[data-variant="full"] .brand-logo__name { font-size: 1.875rem; }
+.brand-logo[data-variant="full"] .brand-logo__mark { width: 2.5rem; height: 2.5rem; }
+.brand-logo[data-variant="full"] { gap: 0.625rem; }
+
+.brand-logo[data-variant="auto"] .brand-logo__text { display: none; }
+@media (min-width: 360px) {
+  .brand-logo[data-variant="auto"] .brand-logo__text { display: flex; }
+}
+@media (min-width: 1024px) {
+  .brand-logo[data-variant="auto"] { gap: 0.625rem; }
+  .brand-logo[data-variant="auto"] .brand-logo__mark { width: 2.5rem; height: 2.5rem; }
+  .brand-logo[data-variant="auto"] .brand-logo__name { font-size: 1.875rem; }
+  .brand-logo[data-variant="auto"] .brand-logo__sub { display: block; }
+}
+
+/* wing */
+.brand-wing { transform-box: fill-box; transform-origin: 15% 90%; transition: transform 250ms ease; }
+@media (hover: hover) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .brand-link:hover .brand-wing,
+  .brand-link:focus-visible .brand-wing { transform: rotate(-9deg) translate(0.4px, -0.6px); }
+}
+@media (hover: hover) {
+  .brand-link:hover .brand-logo__name,
+  .brand-link:focus-visible .brand-logo__name { color: var(--brand-ink-hover); }
+}
+
+/* entrance: fill-mode is `backwards`, so the finished state is simply the static logo */
+.brand-logo[data-intro] .brand-logo__mark { animation: brand-fade 280ms ease-out backwards; }
+.brand-logo[data-intro] .brand-logo__name { animation: brand-rise 500ms 150ms cubic-bezier(.2,.7,.2,1) backwards; }
+.brand-logo[data-intro] .brand-logo__sub { animation: brand-fade 500ms 300ms ease-out backwards; }
+@media (min-width: 768px) {
+  .brand-logo[data-intro] .brand-wing { animation: brand-wing-in 400ms cubic-bezier(.2,.7,.2,1) backwards; }
+  .brand-logo[data-intro] .brand-logo__mark { animation: none; }
+  .brand-logo[data-intro] .brand-logo__name {
+    animation: brand-rise 600ms 300ms cubic-bezier(.2,.7,.2,1) backwards, brand-shimmer 600ms 900ms ease-in-out backwards;
+    background-image: linear-gradient(105deg, var(--brand-ink) 0 40%, #D9A08F 47%, #F0C9BC 50%, #D9A08F 53%, var(--brand-ink) 60% 100%);
+    background-size: 300% 100%;
+    background-position: 0% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand-logo[data-intro] .brand-logo__sub { animation-delay: 500ms; }
+}
+@keyframes brand-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes brand-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes brand-wing-in {
+  from { opacity: 0; transform: translate(-3px, 3px) scale(0.6) rotate(-10deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes brand-shimmer { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo[data-intro] *, .brand-wing, .brand-logo__name { animation: none !important; transition: none !important; }
+}

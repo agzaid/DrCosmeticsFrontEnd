@@ -230,6 +230,8 @@ const translations: Record<Language, Record<string, string>> = {
     'cart.increase': 'Increase quantity',
     'cart.quoteUnavailable': 'Prices could not be confirmed with the store. Totals shown are estimates.',
     'cart.stockIssue': 'Some items are no longer available in the requested quantity.',
+    'cart.unavailableTitle': 'These items are no longer available:',
+    'cart.removeUnavailable': 'Remove unavailable items',
     'quote.issueGeneric': 'Please review your bag before ordering.',
 
     // Checkout
@@ -569,6 +571,8 @@ const translations: Record<Language, Record<string, string>> = {
     'cart.increase': 'زيادة الكمية',
     'cart.quoteUnavailable': 'تعذر تأكيد الأسعار مع المتجر. المبالغ المعروضة تقديرية.',
     'cart.stockIssue': 'بعض المنتجات لم تعد متوفرة بالكمية المطلوبة.',
+    'cart.unavailableTitle': 'هذه المنتجات لم تعد متوفرة:',
+    'cart.removeUnavailable': 'إزالة المنتجات غير المتوفرة',
     'quote.issueGeneric': 'يرجى مراجعة حقيبتك قبل إتمام الطلب.',
 
     // Checkout

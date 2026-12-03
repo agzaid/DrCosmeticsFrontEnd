@@ -248,6 +248,12 @@ export const adminApi = {
     return data.metrics;
   },
 
+  /** Every category, hidden ones included (the public list has only the active ones). */
+  async categories(): Promise<CategoriesResponse['categories']> {
+    const data = await apiRequest<CategoriesResponse>('/admin/categories');
+    return data.categories;
+  },
+
   async brands(): Promise<AdminBrand[]> {
     const data = await apiRequest<BrandsAdminResponse>('/admin/brands');
     return data.brands;

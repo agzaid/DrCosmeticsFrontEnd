@@ -61,6 +61,9 @@ const ProductDetailsModalContent: React.FC<ProductDetailsModalContentProps> = ({
 
   const [quantity, setQuantity] = useState<number>(1);
   const [activeAccordion, setActiveAccordion] = useState<'ingredients' | 'howToUse' | null>(null);
+  // An accordion whose text is empty (in the shown language and in English) is not rendered at all.
+  const ingredientsText = l(product.ingredients).trim();
+  const howToUseText = l(product.howToUse).trim();
 
   // When variant changes, update active image if variant has its own image
   useEffect(() => {
@@ -385,9 +388,11 @@ const ProductDetailsModalContent: React.FC<ProductDetailsModalContentProps> = ({
                 </div>
 
                 {/* Accordions: Ingredients & How to Use */}
+                {(ingredientsText || howToUseText) && (
                 <div className="pt-2 border-t border-[#F0E3DF] divide-y divide-[#F0E3DF]">
                   
                   {/* Ingredients */}
+                  {ingredientsText && (
                   <div className="py-2.5">
                     <button
                       onClick={() =>
@@ -404,12 +409,14 @@ const ProductDetailsModalContent: React.FC<ProductDetailsModalContentProps> = ({
                     </button>
                     {activeAccordion === 'ingredients' && (
                       <p className="text-xs text-[#503E48] mt-2 leading-relaxed bg-white p-3 rounded-xl border border-[#E8D6D1]">
-                        {l(product.ingredients)}
+                        {ingredientsText}
                       </p>
                     )}
                   </div>
+                  )}
 
                   {/* How to Use */}
+                  {howToUseText && (
                   <div className="py-2.5">
                     <button
                       onClick={() =>
@@ -426,11 +433,13 @@ const ProductDetailsModalContent: React.FC<ProductDetailsModalContentProps> = ({
                     </button>
                     {activeAccordion === 'howToUse' && (
                       <p className="text-xs text-[#503E48] mt-2 leading-relaxed bg-white p-3 rounded-xl border border-[#E8D6D1]">
-                        {l(product.howToUse)}
+                        {howToUseText}
                       </p>
                     )}
                   </div>
+                  )}
                 </div>
+                )}
 
               </div>
             </div>
